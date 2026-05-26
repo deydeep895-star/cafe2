@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURALIX | Future-Ready AI Agency</title>
+    
+    <!-- Scripts: Tailwind, GSAP, Three.js, Lenis -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.9/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg: #070B14;
+            --neon-blue: #00C2FF;
+            --electric-purple: #7C3AED;
+            --white: #F8FAFC;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--white);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+            border: 1px solid rgba(0, 194, 255, 0.1);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .glass-card:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 30px rgba(0, 194, 255, 0.2);
+            transform: translateY(-10px) scale(1.02);
+        }
+
+        /* Background 3D Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Mouse Follow Glow */
+        #cursor-glow {
+            position: fixed;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(40px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--electric-purple); border-radius: 10px; }
+
+        /* Text Gradient */
+        .text-gradient {
+            background: linear-gradient(to right, #F8FAFC, #00C2FF, #7C3AED);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* FAQ Accordion */
+        details summary::-webkit-details-marker { display:none; }
+        details[open] summary span { transform: rotate(45deg); color: var(--neon-blue); }
+
+        .btn-neon {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        .btn-neon:hover {
+            box-shadow: 0 0 25px rgba(0, 194, 255, 0.4);
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor-glow"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- 1. NAVBAR -->
+    <nav class="fixed w-full z-[100] px-6 py-4 transition-all duration-500" id="navbar">
+        <div class="max-w-7xl mx-auto glass rounded-full px-8 py-3 flex justify-between items-center">
+            <div class="text-2xl font-extrabold tracking-tighter flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-[#00C2FF] to-[#7C3AED] rounded-lg"></div>
+                NEURALIX
+            </div>
+            
+            <div class="hidden lg:flex space-x-8 text-[11px] uppercase tracking-widest font-semibold">
+                <a href="#home" class="hover:text-[#00C2FF] transition">Home</a>
+                <a href="#services" class="hover:text-[#00C2FF] transition">Services</a>
+                <a href="#projects" class="hover:text-[#00C2FF] transition">Projects</a>
+                <a href="#process" class="hover:text-[#00C2FF] transition">Process</a>
+                <a href="#pricing" class="hover:text-[#00C2FF] transition">Pricing</a>
+                <a href="#contact" class="hover:text-[#00C2FF] transition">Contact</a>
+            </div>
+
+            <button onclick="scrollToContact()" class="btn-neon bg-white text-black px-6 py-2 rounded-full text-xs font-bold uppercase tracking-tighter">
+                Book a Call
+            </button>
+        </div>
+    </nav>
+
+    <!-- 2. HERO SECTION -->
+    <section id="home" class="relative h-screen flex items-center justify-center pt-20 px-6">
+        <div class="max-w-5xl text-center z-10">
+            <div id="hero-reveal" class="opacity-0 translate-y-10">
+                <span class="px-4 py-1 glass rounded-full text-[10px] uppercase tracking-[0.3em] text-[#00C2FF] mb-6 inline-block">The New Era of Intelligence</span>
+                <h1 class="text-5xl md:text-8xl font-extrabold leading-[1.1] mb-8">
+                    Building Future-Ready <br> <span class="text-gradient">AI Experiences</span>
+                </h1>
+                <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-10 font-light leading-relaxed">
+                    We create ultra-modern AI websites, automation systems, and futuristic digital experiences for next-generation brands.
+                </p>
+                <div class="flex flex-col md:flex-row gap-6 justify-center">
+                    <button onclick="scrollToContact()" class="btn-neon bg-[#00C2FF] text-black px-10 py-4 rounded-full font-bold uppercase tracking-widest text-xs">Start Your Project</button>
+                    <button class="glass px-10 py-4 rounded-full font-bold uppercase tracking-widest text-xs hover:bg-white/5 transition">View Our Work</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. SERVICES SECTION -->
+    <section id="services" class="py-32 px-6 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-24 reveal">
+                <h2 class="text-4xl md:text-6xl font-bold mb-6">Autonomous <span class="text-[#7C3AED]">Capabilities</span></h2>
+                <p class="text-gray-500 uppercase tracking-widest text-xs">Our specialized AI Service Suite</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-card p-10 rounded-3xl reveal">
+                    <div class="w-12 h-12 bg-[#00C2FF]/10 text-[#00C2FF] rounded-xl flex items-center justify-center mb-8">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">AI Web Design</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Dynamic, generative layouts that adapt to user behavior in real-time.</p>
+                </div>
+                <div class="glass-card p-10 rounded-3xl reveal">
+                    <div class="w-12 h-12 bg-[#7C3AED]/10 text-[#7C3AED] rounded-xl flex items-center justify-center mb-8">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Automation Systems</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Custom LLM-powered workflows to eliminate 90% of your manual tasks.</p>
+                </div>
+                <div class="glass-card p-10 rounded-3xl reveal">
+                    <div class="w-12 h-12 bg-[#00C2FF]/10 text-[#00C2FF] rounded-xl flex items-center justify-center mb-8">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">AI Chatbots</h3>
+                    <p class="text-gray-400 leading-relaxed text-sm">Conversational agents that convert leads and provide instant expert support.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. PRICING SECTION -->
+    <section id="pricing" class="py-32 px-6">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-5xl font-bold text-center mb-20 reveal">Investment <span class="text-[#00C2FF]">Plans</span></h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Starter -->
+                <div class="glass p-10 rounded-3xl reveal border border-white/5">
+                    <p class="text-[#00C2FF] uppercase tracking-widest text-[10px] mb-4">Launch</p>
+                    <h3 class="text-4xl font-bold mb-6">$2.5k<span class="text-sm text-gray-500 font-normal">/project</span></h3>
+                    <ul class="space-y-4 mb-10 text-gray-400 text-sm">
+                        <li>• AI Landing Page</li>
+                        <li>• Basic Automation</li>
+                        <li>• Mobile Responsive</li>
+                    </ul>
+                    <button class="w-full py-4 glass rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-white/10 transition">Get Started</button>
+                </div>
+                <!-- Growth -->
+                <div class="glass p-10 rounded-3xl reveal border-2 border-[#7C3AED] relative scale-105">
+                    <div class="absolute top-0 right-10 -translate-y-1/2 bg-[#7C3AED] text-white text-[9px] px-4 py-1 rounded-full uppercase tracking-widest">Most Popular</div>
+                    <p class="text-[#7C3AED] uppercase tracking-widest text-[10px] mb-4">Enterprise</p>
+                    <h3 class="text-4xl font-bold mb-6">$5k<span class="text-sm text-gray-500 font-normal">/project</span></h3>
+                    <ul class="space-y-4 mb-10 text-gray-400 text-sm">
+                        <li>• Full AI SaaS Platform</li>
+                        <li>• Custom Agent Integration</li>
+                        <li>• Premium UI Animations</li>
+                    </ul>
+                    <button class="w-full py-4 bg-[#7C3AED] rounded-xl text-xs font-bold uppercase tracking-widest hover:shadow-[0_0_20px_#7C3AED] transition">Select Plan</button>
+                </div>
+                <!-- Premium -->
+                <div class="glass p-10 rounded-3xl reveal border border-white/5">
+                    <p class="text-[#00C2FF] uppercase tracking-widest text-[10px] mb-4">Custom</p>
+                    <h3 class="text-4xl font-bold mb-6">Contact</h3>
+                    <ul class="space-y-4 mb-10 text-gray-400 text-sm">
+                        <li>• Custom Neural Networks</li>
+                        <li>• Scalable Architecture</li>
+                        <li>• Dedicated Support</li>
+                    </ul>
+                    <button class="w-full py-4 glass rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-white/10 transition">Talk to Us</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. FAQ SECTION -->
+    <section class="py-32 px-6">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-16 reveal">Common Inquiries</h2>
+            <div class="space-y-4">
+                <details class="glass rounded-2xl reveal group">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center text-sm font-semibold tracking-wide uppercase">
+                        How long does a project take?
+                        <span class="text-xl transition-transform duration-300 font-light">+</span>
+                    </summary>
+                    <div class="px-6 pb-6 text-gray-400 text-sm leading-relaxed">
+                        Most landing pages are launched within 2 weeks. Complex AI SaaS platforms can take 6-10 weeks depending on the neural integrations required.
+                    </div>
+                </details>
+                <details class="glass rounded-2xl reveal group">
+                    <summary class="p-6 cursor-pointer flex justify-between items-center text-sm font-semibold tracking-wide uppercase">
+                        Do you build AI-powered websites?
+                        <span class="text-xl transition-transform duration-300 font-light">+</span>
+                    </summary>
+                    <div class="px-6 pb-6 text-gray-400 text-sm leading-relaxed">
+                        Yes, it's our specialty. We integrate OpenAI, Anthropic, and custom LLM models directly into high-performance web architectures.
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. CONTACT SECTION -->
+    <section id="contact" class="py-32 px-6 relative">
+        <div class="max-w-4xl mx-auto glass p-12 md:p-20 rounded-[3rem] reveal relative">
+            <div class="absolute -top-20 -right-20 w-64 h-64 bg-[#7C3AED]/10 blur-[100px] rounded-full"></div>
+            <div class="text-center mb-16">
+                <h2 class="text-5xl font-extrabold mb-4">Let's Build <span class="text-[#00C2FF]">The Future</span></h2>
+                <p class="text-gray-500 text-xs tracking-widest uppercase">Start your AI project today</p>
+            </div>
+
+            <form class="space-y-8">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <input type="text" placeholder="NAME" class="bg-transparent border-b border-white/10 py-4 outline-none text-xs tracking-widest focus:border-[#00C2FF] transition w-full">
+                    <input type="email" placeholder="EMAIL" class="bg-transparent border-b border-white/10 py-4 outline-none text-xs tracking-widest focus:border-[#00C2FF] transition w-full">
+                </div>
+                <input type="text" placeholder="COMPANY" class="bg-transparent border-b border-white/10 py-4 outline-none text-xs tracking-widest focus:border-[#00C2FF] transition w-full">
+                <textarea placeholder="PROJECT DETAILS" rows="4" class="bg-transparent border-b border-white/10 py-4 outline-none text-xs tracking-widest focus:border-[#00C2FF] transition w-full"></textarea>
+                <div class="flex justify-center pt-8">
+                    <button class="btn-neon bg-[#00C2FF] text-black px-16 py-5 rounded-full text-xs font-bold uppercase tracking-widest">Start Your AI Project</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- 7. FOOTER -->
+    <footer class="py-20 px-6 border-t border-white/5 relative bg-[#070B14]">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10">
+            <div class="text-2xl font-extrabold tracking-tighter">NEURALIX</div>
+            <div class="flex space-x-8 text-[10px] uppercase tracking-[0.3em] text-gray-500">
+                <a href="#" class="hover:text-white">Instagram</a>
+                <a href="#" class="hover:text-white">LinkedIn</a>
+                <a href="#" class="hover:text-white">X (Twitter)</a>
+            </div>
+            <p class="text-[10px] text-gray-600 tracking-widest uppercase">© 2024 NEURALIX AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 1. Lenis Smooth Scroll
+        const lenis = new Lenis();
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // 2. Three.js Particle Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        const count = 1500;
+        const positions = new Float32Array(count * 3);
+        for(let i = 0; i < count * 3; i++) {
+            positions[i] = (Math.random() - 0.5) * 50;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const particlesMaterial = new THREE.PointsMaterial({ size: 0.05, color: 0x00C2FF, transparent: true, opacity: 0.3 });
+        const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particles);
+
+        camera.position.z = 25;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            particles.rotation.y += 0.0005;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 3. GSAP Reveal Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Entrance
+        gsap.to("#hero-reveal", { opacity: 1, y: 0, duration: 1.5, delay: 0.5, ease: "power4.out" });
+
+        // Scroll Reveals
+        gsap.utils.toArray('.reveal').forEach((el) => {
+            gsap.from(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: "top 85%",
+                },
+                y: 60,
+                opacity: 0,
+                duration: 1.2,
+                ease: "power3.out"
+            });
+        });
+
+        // Mouse Glow Follow
+        const glow = document.getElementById('cursor-glow');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(glow, {
+                x: e.clientX - 200,
+                y: e.clientY - 200,
+                duration: 1,
+                ease: "power2.out"
+            });
+        });
+
+        // Navbar Blur on Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2');
+            } else {
+                nav.classList.remove('py-2');
+            }
+        });
+
+        function scrollToContact() {
+            lenis.scrollTo('#contact');
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
